@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎀 My Cozy Room Gacha 🎀</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            background: #ffe5ec;
+            font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif;
+            color: #ff69b4;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Top HUD / Wallet Info */
+        .hud {
+            width: 90%;
+            max-width: 600px;
+            background: white;
+            border: 3px dashed #ffb6c1;
+            border-radius: 25px;
+            padding: 15px 25px;
+            margin-top: 20px;
+            text-align: center;
+            box-shadow: 0 8px 20px rgba(255, 182, 193, 0.4);
+            z-index: 10;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            color: #ff4499;
+            margin-bottom: 5px;
+        }
+
+        .wallet-display {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4caf50;
+            background: #e8f5e9;
+            display: inline-block;
+            padding: 5px 20px;
+            border-radius: 15px;
+            margin-top: 5px;
+            border: 2px solid #a5d6a7;
+        }
+
+        /* The Room Decoration Shelf Wall */
+        .room-backdrop {
+            position: relative;
+            width: 95%;
+            max-width: 800px;
+            height: 65vh;
+            margin-top: 30px;
+            background: #fff0f5;
+            border: 6px solid white;
+            border-radius: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-evenly;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Wooden Aesthetic Shelves */
+        .shelf {
+            position: relative;
+            width: 90%;
+            height: 20px;
+            background: linear-gradient(to bottom, #f3d5c0, #dfb79b);
+            border-radius: 10px;
+            box-shadow: 0 8px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-around;
+            align-items: flex-end;
+            padding: 0 20px;
+        }
+
+        /* Decor Items (Flower Pots) */
+        .flower-pot {
+            font-size: 2.2rem;
+            transform: translateY(-15px);
+            filter: drop-shadow(0 4px 4px rgba(0,0,0,0.1));
+            animation: gentleSway 4s infinite alternate ease-in-out;
+        }
+
+        .flower-pot:nth-child(even) {
+            animation-delay: 1s;
+        }
+
+        @keyframes gentleSway {
+            0% { transform: translateY(-15px) rotate(-3deg); }
+            100% { transform: translateY(-15px) rotate(3deg); }
+        }
+
+        /* The 3D Blind Boxes */
+        .blind-box {
+            width: 75px;
+            height: 75px;
+            transform: translateY(-20px);
+            cursor: pointer;
+            perspective: 400px;
+            transition: transform 0.2s;
+        }
+
+        .blind-box:hover {
+            transform: translateY(-28px) scale(1.08);
+        }
+
+        .cube {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transform: rotateX(-15deg) rotateY(25deg);
+            transition: transform 0.5s ease;
+        }
+
+        .face {
+            position: absolute;
+            width: 75px;
+            height: 75px;
+            border: 2px solid #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            border-radius: 10px;
+            box-shadow: inset 0 0 10px rgba(255,255,255,0.6);
+        }
+
+        .front  { background: #ffb6c1; transform: translateZ(37.5px); }
+        .back   { background: #ffc0cb; transform: rotateY(180deg) translateZ(37.5px); }
+        .right  { background: #ffe4e1; transform: rotateY(90deg) translateZ(37.5px); }
+        .left   { background: #ffb6c1; transform: rotateY(-90deg) translateZ(37.5px); }
+        .top    { background: #fff0f5; transform: rotateX(90deg) translateZ(37.5px); }
+        .bottom { background: #ffc0cb; transform: rotateX(-90deg) translateZ(37.5px); }
+
+        .opened .cube {
+            transform: rotateX(-45deg) rotateY(180deg) translateY(-30px);
+            opacity: 0.5;
+        }
+
+        .alert-bubble {
+            position: absolute;
+            background: white;
+            color: #ff4499;
+            border: 2px solid #ffb6c1;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            pointer-events: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            animation: popUpout 1s forwards ease-out;
+            z-index: 100;
+        }
+
+        @keyframes popUpout {
+            0% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-40px); }
+        }
+
+        /* Fake Win Screen */
+        #win-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 240, 245, 0.98);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9998;
+            text-align: center;
+        }
+
+        .win-title {
+            font-size: 3.5rem;
+            color: #ff4499;
+            font-weight: bold;
+            margin-bottom: 15px;
+            animation: bounce 0.5s infinite alternate;
+        }
+
+        .win-text {
+            font-size: 1.8rem;
+            color: #ff69b4;
+        }
+
+        @keyframes bounce {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-15px); }
+        }
+
+        /* ACTUAL JUMPSCARE OVERLAY */
+        #jumpscare-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-color: black;
+            z-index: 99999;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #jumpscare-overlay img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .scare-shake {
+            animation: intenseShake 0.05s infinite alternate;
+        }
+
+        @keyframes intenseShake {
+            0% { transform: translate(10px, 10px) scale(1.1); }
+            100% { transform: translate(-10px, -10px) scale(1.15); }
+        }
+    </style>
+</head>
+<body id="main-body" onclick="initAudio()">
+
+    <div class="hud">
+        <h1>🌸 Help Me Clean My Decoration Shelves! 🌸</h1>
+        <p>Each Mystery Gacha Box costs <strong>$100</strong> to open. Find the special one!</p>
+        <div class="wallet-display" id="balance">💰 $500</div>
+    </div>
+
+    <div class="room-backdrop" id="room">
+        <!-- Shelf 1 -->
+        <div class="shelf">
+            <div class="flower-pot">🌵</div>
+            <div class="blind-box" onclick="buyBox(0, this); event.stopPropagation();">
+                <div class="cube"><div class="face front">🎀</div><div class="face back">❓</div><div class="face right">🎁</div><div class="face left">🎁</div><div class="face top">✨</div><div class="face bottom">✨</div></div>
+            </div>
+            <div class="flower-pot">🌸</div>
+            <div class="blind-box" onclick="buyBox(1, this); event.stopPropagation();">
+                <div class="cube"><div class="face front">🎀</div><div class="face back">❓</div><div class="face right">🎁</div><div class="face left">🎁</div><div class="face top">✨</div><div class="face bottom">✨</div></div>
+            </div>
+            <div class="flower-pot">🌿</div>
+        </div>
+
+        <!-- Shelf 2 -->
+        <div class="shelf">
+            <div class="blind-box" onclick="buyBox(2, this); event.stopPropagation();">
+                <div class="cube"><div class="face front">🎀</div><div class="face back">❓</div><div class="face right">🎁</div><div class="face left">🎁</div><div class="face top">✨</div><div class="face bottom">✨</div></div>
+            </div>
+            <div class="flower-pot">🌷</div>
+            <div class="blind-box" onclick="buyBox(3, this); event.stopPropagation();">
+                <div class="cube"><div class="face front">🎀</div><div class="face back">❓</div><div class="face right">🎁</div><div class="face left">🎁</div><div class="face top">✨</div><div class="face bottom">✨</div></div>
+            </div>
+            <div class="flower-pot">🌻</div>
+        </div>
+
+        <!-- Shelf 3 -->
+        <div class="shelf">
+            <div class="flower-pot">🪴</div>
+            <div class="blind-box" onclick="buyBox(4, this); event.stopPropagation();">
+                <div class="cube"><div class="face front">🎀</div><div class="face back">❓</div><div class="face right">🎁</div><div class="face left">🎁</div><div class="face top">✨</div><div class="face bottom">✨</div></div>
+            </div>
+            <div class="flower-pot">🌹</div>
+            <div class="blind-box" onclick="buyBox(5, this); event.stopPropagation();">
+                <div class="cube"><div class="face front">🎀</div><div class="face back">❓</div><div class="face right">🎁</div><div class="face left">🎁</div><div class="face top">✨</div><div class="face bottom">✨</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fake High Hopes Win Overlay -->
+    <div id="win-overlay">
+        <div class="win-title">✨ OMG YOU WIN!!! ✨</div>
+        <div class="win-text">🎉 You found my secret heart! You're amazing, babe! 💕<br>Opening your prize now... 🎁</div>
+    </div>
+
+    <!-- The In-Page Actual Jumpscare Screen -->
+    <div id="jumpscare-overlay">
+        <!-- Using a raw, high quality creepy ghost image placeholder -->
+        <img id="ghost-img" src="https://images.unsplash.com/photo-1509248961158-e54f6934749c?q=80&w=1000&auto=format&fit=crop" alt="BOO!">
+    </div>
+
+    <script>
+        let currentBalance = 500;
+        const boxCost = 100;
+        const winningBox = Math.floor(Math.random() * 6);
+        const boxDuds = ["Dust Bunnies! 🧹", "Old Receipt! 🧾", "Cute Hairclip! 🧸", "Lost Button! 🔘", "Spaghetti String! 🍝"];
+
+        let audioCtx;
+        let bgmInterval;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                startCuteBGM();
+            } else if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, type, duration, startTimeOffset = 0, volume = 0.08) {
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime + startTimeOffset;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(volume, now);
+            gain.gain.linearRampToValueAtTime(0, now + duration);
+            osc.start(now);
+            osc.stop(now + duration);
+        }
+
+        function startCuteBGM() {
+            const melody = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63];
+            let noteIndex = 0;
+            bgmInterval = setInterval(() => {
+                if (audioCtx && audioCtx.state === 'running') {
+                    playTone(melody[noteIndex], 'sine', 0.25, 0, 0.06);
+                    noteIndex = (noteIndex + 1) % melody.length;
+                }
+            }, 300);
+        }
+
+        // Generates an aggressive, glitchy horror white noise scream mathematically via the synth
+        function playScreamAudio() {
+            if (!audioCtx) return;
+            const bufferSize = audioCtx.sampleRate * 2; // 2 seconds
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            
+            // Fill with random noise
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+
+            const noiseNode = audioCtx.createBufferSource();
+            noiseNode.buffer = buffer;
+
+            // Heavy low pass / distortion blend for a scary roar effect
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'lowshelf';
+            filter.frequency.value = 1000;
+            filter.gain.value = 25;
+
+            const gainNode = audioCtx.createGain();
+            gainNode.gain.setValueAtTime(0.8, audioCtx.currentTime); // MAX VOLUME SCREAM
+            gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 2.0);
+
+            noiseNode.connect(filter);
+            filter.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+            
+            // Layer an extra raw low oscillator for bass vibrations
+            playTone(80, 'sawtooth', 1.8, 0, 0.5);
+            playTone(130, 'sawtooth', 1.5, 0, 0.4);
+
+            noiseNode.start();
+        }
+
+        function buyBox(index, element) {
+            initAudio();
+            if (element.classList.contains('opened')) return;
+
+            if (currentBalance < boxCost) {
+                showBubble(element, "No cash left! 😿");
+                playTone(150, 'triangle', 0.2);
+                return;
+            }
+
+            currentBalance -= boxCost;
+            document.getElementById('balance').innerText = `💰 $${currentBalance}`;
+            element.classList.add('opened');
+
+            if (index === winningBox) {
+                clearInterval(bgmInterval);
+
+                // Play fake fanfare melody
+                playTone(523.25, 'sine', 0.3, 0);
+                playTone(659.25, 'sine', 0.3, 0.1);
+                playTone(783.99, 'sine', 0.3, 0.2);
+                playTone(1046.50, 'sine', 0.6, 0.3);
+
+                // Show high hopes text
+                document.getElementById('win-overlay').style.display = 'flex';
+
+                // Trigger actual pure jumpscare frame after 3 seconds
+                setTimeout(() => {
+                    playScreamAudio();
+                    
+                    const scareOverlay = document.getElementById('jumpscare-overlay');
+                    scareOverlay.style.display = 'flex';
+                    scareOverlay.classList.add('scare-shake');
+                }, 3000);
+
+            } else {
+                playTone(587.33, 'triangle', 0.1);
+                const randomItem = boxDuds[Math.floor(Math.random() * boxDuds.length)];
+                showBubble(element, randomItem);
+            }
+        }
+
+        function showBubble(target, message) {
+            const rect = target.getBoundingClientRect();
+            const bubble = document.createElement('div');
+            bubble.className = 'alert-bubble';
+            bubble.innerText = message;
+            bubble.style.left = `${rect.left + window.scrollX - 10}px`;
+            bubble.style.top = `${rect.top + window.scrollY - 30}px`;
+            document.body.appendChild(bubble);
+            setTimeout(() => bubble.remove(), 1000);
+        }
+    </script>
+</body>
+</html>
